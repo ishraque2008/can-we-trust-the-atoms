@@ -32,6 +32,24 @@ plt.rcParams.update({
 })
 
 
+SUFFIX = ""
+
+
+def apply_dark():
+    """Switch to the palette's dark steps (video). Call before drawing."""
+    global BLUE, ORANGE, AQUA, YELLOW, MAGENTA, INK, INK2, SUFFIX
+    BLUE, ORANGE, AQUA = "#338ced", "#e76624", "#00a888"
+    YELLOW, MAGENTA = "#d28e05", "#e24d8b"
+    INK, INK2 = "#efefef", "#9c9c9c"
+    SUFFIX = "_dark"
+    bg = "#111418"
+    plt.rcParams.update({
+        "figure.facecolor": bg, "axes.facecolor": bg, "savefig.facecolor": bg, "text.color": INK,
+        "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2,
+        "grid.color": "#2a2f36", "legend.labelcolor": INK,
+    })
+
+
 def risk_coverage(per_image):
     d = per_image.sort_values(["image_confidence", "image_id"], ascending=[False, True])
     fail = (d.f1 < 0.8).to_numpy()
@@ -156,8 +174,8 @@ def fig_audit():
     a2.set(ylabel="Mean position error / CRLB", ylim=(0, 6))
     a1.set_title("a  Detection: NLM erases columns at low dose", loc="left", fontsize=9, color=INK)
     a2.set_title("b  Precision: nothing beats physics; BM3D comes closest", loc="left", fontsize=9, color=INK)
-    fig.savefig(FIG / "fig2_enhancer_audit.png", dpi=200)
-    print(FIG / "fig2_enhancer_audit.png")
+    fig.savefig(FIG / f"fig2_enhancer_audit{SUFFIX}.png", dpi=200)
+    print(FIG / f"fig2_enhancer_audit{SUFFIX}.png")
 
 
 def main():
@@ -178,7 +196,7 @@ if __name__ == "__main__":
 
 def export_panels():
     """Single panels at slide size for the video deck (figures/panels/)."""
-    out = FIG / "panels"
+    out = FIG / ("panels" + SUFFIX)
     out.mkdir(parents=True, exist_ok=True)
     for name, fn, size in [("a_risk", panel_risk, (5.0, 3.6)), ("b_pass", panel_pass, (4.6, 3.6)),
                            ("c_crlb", panel_crlb, (4.6, 3.6)), ("d_edge", panel_edge, (4.2, 4.4))]:
@@ -195,4 +213,7 @@ def export_panels():
 
 
 if __name__ == "__main__" and "--panels" in __import__("sys").argv:
+    if "--dark" in __import__("sys").argv:
+        apply_dark()
+        fig_audit()
     export_panels()

@@ -1,87 +1,57 @@
-# Can we trust the atoms? A physics-grounded trust layer for atom-column finding
+# Can we trust the atoms? A physics trust layer for atom-column finding
 
-**Challenge 1.18** · Microscopy Hackathon 3 · code: `trust_layer/` (reproducible; all numbers from the starter's own evaluator)
+**Challenge 1.18** · Microscopy Hackathon 3 · code: `trust_layer/` (every number reproducible; scored with the challenge's own evaluator)
 
-## Context and gap
+![Figure 1. Same held-out image (dose level 9 of 12), two answers. Left: the starter reports 99 atoms, 46 false, with confidence 0.93. Middle: the trust layer keeps 53 atoms supported at 5σ (2 false) and gives each a 95% position-error circle (drawn ×3). Right: true scale; 50 of 51 true positions lie inside their circle.](../figures/fig0_hero.png "6.9")
 
-Atom-column finders and denoisers report positions, but not whether each position deserves belief. Learned
-denoisers can invent or move columns. Heuristic confidences, including the starter's, are not tied to the
-physics of the measurement. On the 4,848-image synthetic noise-ladder test set the starter's image
-confidence barely correlates with image quality: Spearman 0.26 for the raw finder and 0.04 for the
-Gaussian-smoothed finder. Its *most* confident quarter of raw images fails (F1 < 0.8) 19% of the time.
+## The gap
 
-## Idea
+Atom finders and denoisers return coordinates, not whether each coordinate deserves belief. The starter's own image confidence barely tracks quality: on 4,848 held-out images its Spearman correlation with image F1 is 0.26 (raw finder) and 0.04 (Gaussian finder). Its most confident quarter of raw images still fails (F1 < 0.8) 19% of the time.
 
-Shot noise sets hard limits on what a STEM image can support. We turn those limits into a **trust layer**
-that wraps any finder or enhancer and answers three questions per atom and per image, using only the
-image itself:
+## The idea: let the physics of the measurement decide
 
-- **Is the atom there?** We fit a Poisson-Gaussian noise model (var = a·μ + b) to each image. It
-   recovers the true dose of the synthetic ladder within 3%. A matched-filter z-score then tests each
-   detection against its local background. Image confidence = the fraction of detections with z > 5.
-- **Can the image be accepted?** An accept threshold is calibrated on validation scenes with a
-   Clopper-Pearson bound by fixed-sequence testing, counting scenes rather than images. It certifies a
-   maximum failure rate among accepted images.
-- **Where is the atom, and how sure are we?** A joint Gaussian fit of all columns on the *raw* data
-   gives positions. The Cramér-Rao lower bound (CRLB) gives each atom's physical precision limit. The
-   error bar adds a systematic floor measured on noiseless validation images, then a split-conformal
-   scale.
+STEM images are shot-noise limited, so the noise sets what an image can support. The trust layer wraps any finder or enhancer and uses only the image itself:
 
-Then we audit enhancers (Gaussian, non-local means, total variation, BM3D) against the same physics.
+- **Noise model.** var = a·μ + b, fitted per image. It recovers the dose of the synthetic ladder within 3%.
+- **Is each atom there?** A matched-filter z-test of every detection on the raw data. z > 5 means supported at 5σ. Image confidence is the fraction of supported atoms.
+- **Can the image be accepted?** A threshold certified on validation scenes, using fixed-sequence testing with a Clopper-Pearson bound counted per scene. It bounds the failure rate among accepted images.
+- **Where exactly, and how sure?** A joint Gaussian fit of all columns on the raw image. Each atom gets an error ellipse from the Cramér-Rao bound (CRLB), the physical precision limit.
+- **When noise is correlated.** The noise covariance is measured from repeat frames, and an acquisition agent keeps imaging until every error bar truly meets the target.
+
+![Figure 2. The trust layer in five steps, each drawn from real data.](../figures/fig_pipeline.png "6.9")
 
 ## Data and protocol
 
-ParticleLocSeg via the starter. We use 500 synthetic scenes × 12 dose levels: 96 validation scenes,
-404 test scenes, with all variants of a scene kept in one split. We also use the 10 experimental images.
-Every setting was frozen on validation before any test run (`FROZEN.md`). The starter detector is
-unchanged; predictions are scored with `atoms_challenge.cli evaluate`.
+We use ParticleLocSeg via the starter: 500 synthetic scenes × 12 dose levels (96 validation and 404 test scenes, all variants of a scene in one split) and 10 experimental images. We also use a noise-free HAADF-STEM image of an SrTiO₃ grain boundary (337 columns) from the TEM-view digital twin in the challenge 1.10 kit. Every setting was frozen on validation before any test run. The starter detector is unchanged.
 
-## Results (test split unless stated)
+## Results (held-out test unless stated)
 
 | | Starter | Trust layer |
 |---|---|---|
-| Spearman(image confidence, F1), raw | 0.26 | **0.89** |
-| Failures in top 25% most confident, raw | 19.1% | **0.5%** |
-| Risk-coverage AURC, raw / Gaussian | 0.249 / 0.075 | **0.051 / 0.008** |
+| Failures among the 25% most confident images (raw) | 19.1% | **0.5%** |
+| Spearman(image confidence, F1), raw / Gaussian | 0.26 / 0.04 | **0.89 / 0.47** |
 | Real-vs-false atom AUROC, raw / Gaussian | 0.65 / 0.47 | **0.94 / 0.86** |
-| Pooled F1, raw finder (drop z ≤ 5) | 0.829 | **0.896** |
-| Images passing at noise level 09, raw | 25% | **60%** |
-| Accepted images at ≤ 5% certified failure (raw / Gaussian) | none certifiable | **65% / 95%**, observed 1.6% / 1.6% |
+| Accepted at ≤ 5% certified failure, Gaussian / raw | none certifiable | **95% / 65%** (observed 1.6% / 1.6%) |
+| F1, raw finder | 0.829 | **0.923** (z filter + fit) |
+| Mean position error, raw / Gaussian (px) | 0.738 / 0.461 | **0.349 / 0.346** |
+| Real images: error vs labels (px) | 0.410 | **0.208** |
+| 95% error-circle coverage, synthetic / real | n/a | **94.2% / 96%** |
 
-**Precision.** The CRLB is never beaten on synthetic data (0 of 1,209 images, raw or Gaussian). The
-Gaussian centroid sits about 2× above the limit and raw 2.4–5.4×. The joint fit on raw data reaches
-about 1.3× the limit. Official scores on the full test set: the raw finder with the z filter and the fit
-reaches F1 0.923 (starter raw 0.829) and cuts mean error from 0.738 to 0.349 px. The Gaussian finder
-with the fit keeps F1 0.955 and cuts error from 0.461 to 0.346 px. Its 95% error circles, calibrated on
-validation, cover 94.2% of test atoms (93–95% at every noise level).
+**Precision vs physics.** The CRLB is never beaten (0 of 1,209 images). The joint fit reaches about 1.3× the limit, against about 2× for the Gaussian centroid. No enhancer beats it either: BM3D comes closest (1.5×), non-local means erases columns at low dose, and total variation displaces them.
 
-**Real images.** The joint fit on raw data halves the error against the reference labels, from 0.41 to
-0.21 px, and beats Gaussian smoothing (0.26 px). Error circles calibrated only on synthetic data still
-cover 96% of real atoms. 96% of the experimental "false positives" lie within 4 px of the image edge,
-about one lattice spacing from the nearest label: they are edge-cut columns the labels omit. Ignoring a
-2 px border, raw precision rises from 0.924 to 0.996. Experimental F1 is capped by an annotation
-convention, not by the detector.
+**Real images.** 96% of the experimental "false positives" lie within 4 px of the image edge, about one lattice spacing from the nearest label: they are edge-cut columns the labels omit. Ignoring a 2 px border, raw precision rises from 0.924 to 0.996.
 
-**Enhancer audit.** No enhancer beats the physical limit. BM3D comes closest (about 1.5× the CRLB, with
-the best synthetic F1, 0.975). Non-local means erases columns at low dose (F1 0.57 at the highest
-noise). Total variation keeps detections but displaces them: its false atoms sit on real intensity, so
-a support test alone cannot catch them, but the position check can. On real images the ranking flips:
-Gaussian smoothing agrees best with the labels. This is consistent with, but does not prove, a
-smoothing bias in the reference labels.
+![Figure 3. Digital twin (SrTiO₃, our noise with known statistics). (a) Under correlated scan noise, single-image 95% ellipses contain the truth 21% of the time; repeat-frame ellipses 94%. (b) The same atoms with both ellipses (×10). (c) The single-image agent stops after 3 frames and is wrong (0/8 runs pass); the trust agent stops at 32 frames and passes 8/8, at half the dose of a safe fixed plan.](../figures/fig3_twin.png "6.9")
+
+**Correlated noise and closing the loop.** Real STEM noise is correlated (whiteness ratio 1.7–7.9, against about 1.1 for white noise), so single-image error bars can be badly overconfident. On the twin we measured the noise from frame-to-frame residuals and used the fit's sandwich covariance. This restores 93–95% coverage in every condition, while single-image bars cover 20–22%. Driven by these error bars, the acquisition agent stops only when the target is truly met.
 
 ## Validation and honest limits
 
-- Every guarantee was checked on held-out test scenes. Two correlated-noise CRLB estimators that failed
-  synthetic validation were **rejected**, not reported as results.
-- Real STEM noise is spatially correlated (whiteness ratio 1.7–7.9 vs about 1.1 for synthetic), so a
-  single-frame CRLB cannot certify the real images. That needs repeated frames or a vacuum reference,
-  which is a concrete acquisition recommendation.
-- With 96 calibration scenes the tightest certifiable failure rate is about 2.4%.
-- Wei benchmark transfer was not run: its data page offers no scriptable download.
+- Every claim was checked on held-out scenes. Two single-frame correlated-noise estimators failed synthetic validation and were rejected.
+- The twin's noise is ours: TEM-view's headless acquisition returns noise-free images, independent of dose (reproducible report in `docs/temview_noise_finding.md`).
+- 96 calibration scenes allow failure-rate guarantees down to about 2.4%.
+- The Wei benchmark was not run (no scriptable download).
 
 ## Why it matters
 
-The trust layer converts "the model found 60 atoms" into "58 atoms are real at 5σ. Each carries its own
-95% error circle, within 1.3× of what the dose allows. Accept this image; its certified failure
-rate is ≤ 5%." It is detector-agnostic, label-free at inference, and cheap. It also tells the operator
-when more dose, not more processing, is the only fix.
+The trust layer turns "the model found 60 atoms" into: "58 atoms are real at 5σ. Each carries an honest 95% error ellipse within 1.3× of what the dose allows. Accept this image; its certified failure rate is ≤ 5%." When precision is not yet good enough, it says "acquire more frames", and it says when to stop.

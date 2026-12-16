@@ -36,11 +36,13 @@ def _render(shape, rows, cols, comp):
     return canvas
 
 
-def refine(image, xy, s, noise_model, sweeps=5, half=HALF, wide=3):
+def refine(image, xy, s, noise_model, sweeps=5, half=HALF, wide=3, return_design=False):
     """Return refined xy (n,2), amplitudes, backgrounds, CRLB var_x, var_y.
 
     `wide` extra pixels are rendered around each column so that neighbour
-    tails are subtracted beyond the fit window.
+    tails are subtracted beyond the fit window. With return_design=True a sixth
+    item is returned: dict(J=(n,k,4) Jacobian, w=(n,k) weights, mu=(n,k) model)
+    on the fit window at the final parameters, for sandwich covariances.
     """
     image = np.asarray(image, float)
     xy = np.asarray(xy, float).reshape(-1, 2).copy()
@@ -101,4 +103,6 @@ def refine(image, xy, s, noise_model, sweeps=5, half=HALF, wide=3):
         vx, vy = cov[:, 0, 0], cov[:, 1, 1]
     except np.linalg.LinAlgError:
         vx = vy = np.full(n, np.inf)
+    if return_design:
+        return xy, A, B, vx, vy, {"J": J, "w": wf, "mu": mu.reshape(n, -1)}
     return xy, A, B, vx, vy

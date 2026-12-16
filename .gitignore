@@ -5,3 +5,5 @@ __pycache__/
 docs/video/png/
 docs/video/*.anim.json
 ~$*
+video/build/
+video/voice/*.tmp

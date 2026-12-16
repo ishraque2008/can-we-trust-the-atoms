@@ -57,6 +57,18 @@ def main():
 
     while i < len(lines):
         ln = lines[i].rstrip()
+        m = re.match(r'!\[(.*)\]\((\S+)(?: "([\d.]+)")?\)', ln)
+        if m:
+            flush()
+            cap_text, path, width = m.group(1), m.group(2), float(m.group(3) or 6.5)
+            p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p.paragraph_format.space_after = Pt(0)
+            p.add_run().add_picture(str((HERE / path).resolve()), width=Inches(width))
+            num, _, rest = cap_text.partition(". ")
+            cap = doc.add_paragraph()
+            add_runs(cap, f"**{num}.** {rest}", size=8)
+            i += 1
+            continue
         if ln.startswith("# "):
             flush()
             p = doc.add_paragraph(); r = p.add_run(ln[2:]); r.bold = True
@@ -79,15 +91,6 @@ def main():
                 for c_, cell in enumerate(row):
                     cp = t.cell(r_, c_).paragraphs[0]
                     add_runs(cp, cell if r_ else f"**{cell}**" if cell else "", size=8.5)
-            if not fig_done and FIG.exists():
-                p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                p.add_run().add_picture(str(FIG), width=Inches(4.25))
-                cap = doc.add_paragraph()
-                add_runs(cap, "**Figure 1.** (a) Failure rate among accepted images vs coverage, raw finder, 4,848 test images. "
-                              "(b) Images passing F1 ≥ 0.8 per dose level. (c) Mean position error vs the Cramér-Rao bound "
-                              "(grey: physically impossible). (d) Experimental image: 'false' detections are unlabelled edge columns.",
-                         size=8.5)
-                fig_done = True
             continue
         elif ln.startswith("- "):
             flush()
@@ -101,13 +104,6 @@ def main():
             para.append(ln.strip())
         i += 1
     flush()
-    fig2 = HERE.parent / "figures" / "fig2_enhancer_audit.png"
-    if fig2.exists():
-        p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.add_run().add_picture(str(fig2), width=Inches(6.3))
-        cap = doc.add_paragraph()
-        add_runs(cap, "**Figure 2.** Enhancer audit, same fixed finder, 252 synthetic test images. (a) Mean image F1 per dose level. "
-                      "(b) Mean position error divided by the Cramér-Rao bound; the dashed line is the physical limit.", size=8.5)
     doc.save(OUT)
     print(OUT)
 

@@ -154,3 +154,50 @@ Experimental (10 images, labels as reference):
 | Raw z > 5 + joint fit | **0.946** | 0.208 | 96.5% |
 
 The fit on raw data beats smoothing on real images too. Error bars calibrated only on synthetic data transfer (95-97% coverage against the labels).
+
+## Digital-twin study: certifying error bars under correlated noise (`twin_study.py`)
+
+Ground truth: noise-free HAADF-STEM image of an SrTiO3 grain boundary (224 x 224 px, 0.223 A/px, 337 columns: bright Sr and dim Ti-O) from the TEM-view digital twin (challenge 1.10 kit, pinned commit). TEM-view's headless acquisition returns noise-free data (see `docs/temview_noise_finding.md`), so **the noise is ours**:
+- Poisson counts at c counts/px per frame (mean).
+- "Correlated" condition: counts blurred along the fast-scan axis (Gaussian, sigma 0.8 px), a detector-bandwidth model. It gives a nearest-neighbour noise correlation of 0.67 along x.
+
+Truth positions come from the same joint fit on the noise-free image, so estimator bias cancels. The same fitted positions (on the mean of N frames) get two error bars:
+- **naive:** a single-image white-noise estimate;
+- **repeat:** noise variance and spatial correlation measured from frame-to-frame residuals, then the sandwich covariance of the weighted fit.
+
+Coverage = fraction of true columns inside their 95% error ellipse (Mahalanobis). 10 noise realisations per cell, 337 columns each.
+
+| Noise | Counts/px/frame | Frames | Naive coverage | Repeat coverage | RMS error (px) | Repeat sigma (px) | CRLB sigma (px) |
+|---|---|---|---|---|---|---|---|
+| White | 2 | 4 | 94.6% | 94.6% | 0.149 | 0.101 | 0.101 |
+| White | 10 | 16 | 93.4% | 94.0% | 0.034 | 0.021 | 0.021 |
+| White | 50 | 16 | 93.1% | 93.7% | 0.018 | 0.009 | 0.009 |
+| Correlated | 2 | 4 | **20.6%** | **94.9%** | 0.145 | 0.097 | 0.097 |
+| Correlated | 10 | 16 | **20.8%** | **93.1%** | 0.034 | 0.020 | 0.020 |
+| Correlated | 50 | 16 | **20.4%** | **92.9%** | 0.018 | 0.009 | 0.009 |
+
+(Full grid in `out/twin/certification.csv`: all 12 cells, naive 20-22% under correlated noise, repeat 93-95.5% everywhere.)
+
+- Under correlated noise the single-image noise estimate is about 6x too low: its 95% ellipses contain the truth only about 20% of the time. That is the same trap the real ParticleLocSeg images set (whiteness ratio 1.7-7.9).
+- Measuring the noise from repeat frames restores honest error bars (93-95%) with no labels.
+- The joint fit is efficient on this twin: the actual error spread equals the Cramer-Rao bound (sigma_repeat = sigma_CRLB). On the synthetic ladder it sat at 1.3x, which we attribute to PSF-shape mismatch there.
+- At the highest total dose (800 counts/px) coverage dips to 93%: with sigma at 0.009 px, a small systematic floor (fit-weight and pixelisation effects) becomes visible.
+- Caveat: the correlated-noise model is a simple fast-scan blur, not a measured detector response; real scan noise (line jitter, drift) would need its own model. The repeat-frame estimate does not assume a model, which is why it transfers.
+
+## Trust-driven acquisition agent (`twin_agent.py`)
+
+Task: "locate 90% of columns within r* = 0.04 A (each at 95% confidence) and confirm every column at 5 sigma, with as little dose as possible." Frames carry 1 count/px. The agent checks in at 3, 4, 6, 8, 11, 16, 22, 32, 45 and 64 frames. Verification uses the truth positions, which no policy sees: success if >= 95% of columns are found and >= 90% lie within r*. 8 runs per policy and condition.
+
+| Noise | Policy | Frames | Claims target met | Truly within r* | Runs passing |
+|---|---|---|---|---|---|
+| Correlated | Single-image ("naive") agent | 3 | yes | 49% | **0/8** |
+| Correlated | Trust agent (repeat-frame error bars) | 32 | yes | 99% | **8/8** |
+| Correlated | Fixed 16 frames | 16 | - | 94% | 7/8 |
+| Correlated | Fixed 64 frames | 64 | - | 100% | 8/8 (2x the trust agent's dose) |
+| White | Naive agent | 32 | yes | 99% | 8/8 |
+| White | Trust agent | 32 | yes | 99% | 8/8 |
+
+- Under correlated noise the naive agent stops roughly 10x too early and reports success it does not have. The trust agent always meets the target, at half the dose of the fixed plan that is safe.
+- White-noise control: the two agents agree, so the difference comes from noise correlation, not from the agent logic.
+- With a check-in at every frame (video animation, `video/make_agent_anim.py`) the trust agent stops at 27 frames, with 98% of columns within target.
+- The agent is a decision rule (accept / acquire more / flag) driven by the trust layer's error bars. It runs on the TEM-view twin image with our noise model; on a live microscope the same loop would call `acquire()`.
