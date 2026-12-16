@@ -64,19 +64,19 @@ def draw(st, hist, truth, banner=None):
         if i in sel:
             a1.plot(*(r["xy"][i] + S * (truth[j] - r["xy"][i])), "+", color=C["aqua"], ms=14, mew=2.6)
     a1.set_title("Running mean of frames, 95% error ellipses ×10", color=C["ink"], fontsize=20, loc="left", pad=14)
-    a1.text(0, -0.06, "blue: trust layer (repeat frames)   orange: single-image   aqua +: truth offset ×10",
+    a1.text(0, -0.06, "blue: repeat-frame ellipse   orange: single-image ellipse   aqua +: truth offset ×10",
             transform=a1.transAxes, color=C["ink2"], fontsize=14)
 
     H = pd.DataFrame(hist)
     a2.set_facecolor(C["bg"])
-    a2.plot(H.k, H.actual, color=C["aqua"], lw=4, marker="o", ms=6, label="actual (vs truth)")
-    a2.plot(H.k, H.claim_trust, color=C["blue"], lw=3, marker="o", ms=5, label="trust agent's claim")
-    a2.plot(H.k, H.claim_naive, color=C["orange"], lw=3, marker="o", ms=5, label="single-image claim")
-    a2.axhline(TARGET, color=C["ink2"], ls="--", lw=1.5)
-    a2.text(32.5, TARGET + 0.002, "target 0.04 Å", color=C["ink2"], fontsize=14, ha="right", va="bottom")
-    a2.set_xlim(2, 33); a2.set_ylim(0, 0.15)
+    a2.plot(H.k, H.actual * 100, color=C["aqua"], lw=4, marker="o", ms=6, label="actual (vs truth)")
+    a2.plot(H.k, H.claim_trust * 100, color=C["blue"], lw=3, marker="o", ms=5, label="repeat-frame claim (ours)")
+    a2.plot(H.k, H.claim_naive * 100, color=C["orange"], lw=3, marker="o", ms=5, label="single-image claim")
+    a2.axhline(TARGET * 100, color=C["ink2"], ls="--", lw=1.5)
+    a2.text(32.5, TARGET * 100 + 0.2, "target 4 pm", color=C["ink2"], fontsize=14, ha="right", va="bottom")
+    a2.set_xlim(2, 33); a2.set_ylim(0, 15)
     a2.set_xlabel("frames acquired (1 count/px each)", color=C["ink"], fontsize=16)
-    a2.set_ylabel("95% position-error radius (Å)", color=C["ink"], fontsize=16)
+    a2.set_ylabel("95% position-error radius (pm)", color=C["ink"], fontsize=16)
     a2.tick_params(colors=C["ink2"], labelsize=13)
     for s in ("top", "right"):
         a2.spines[s].set_visible(False)
@@ -86,8 +86,8 @@ def draw(st, hist, truth, banner=None):
     a2.legend(loc="upper right", fontsize=14, frameon=False, labelcolor=C["ink"])
     fig.text(0.53, 0.86, f"frames: {st['k']:>2}     dose: {st['k']} counts/px", color=C["ink"], fontsize=24,
              family="monospace")
-    fig.text(0.53, 0.82, f"columns truly within 0.04 Å: {100 * st['within']:.0f}%", color=C["aqua"], fontsize=18)
-    fig.text(0.03, 0.93, "Trust-driven acquisition on the digital twin (SrTiO₃, correlated scan noise)",
+    fig.text(0.53, 0.82, f"columns within 4 pm (checked against truth): {100 * st['within']:.0f}%", color=C["aqua"], fontsize=18)
+    fig.text(0.03, 0.93, "When to stop imaging: digital twin of SrTiO₃, correlated scan noise",
              color=C["ink"], fontsize=26, fontweight="bold")
     if banner:
         txt, colr = banner
@@ -115,11 +115,11 @@ def main():
         hist.append({k: s[k] for k in ("k", "claim_trust", "claim_naive", "actual")})
         banner, hold = None, 0.35
         if s["k"] == naive_stop:
-            banner = (f"A single-image agent stops here and reports success. In truth only "
-                      f"{100 * s['within']:.0f}% of columns are within target.", C["orange"])
+            banner = (f"Single-image agent stops here and reports success. Only "
+                      f"{100 * s['within']:.0f}% of columns are really within 4 pm.", C["orange"])
             hold = 5.0
         if s["k"] == trust_stop:
-            banner = (f"Trust agent stops at {s['k']} frames: target met, verified {100 * s['within']:.0f}% within 0.04 Å.",
+            banner = (f"Our agent stops at {s['k']} frames: {100 * s['within']:.0f}% of columns within 4 pm.",
                       C["blue"])
             hold = 5.0
         frame = draw(s, hist, truth, banner)

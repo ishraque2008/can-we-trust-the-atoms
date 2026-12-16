@@ -110,29 +110,30 @@ def main(theme="light"):
     a2.set_axis_off()
 
     # (c) agent trajectory
-    a3.plot(traj.frames, traj.actual, color=C["aqua"], marker="o", ms=4, lw=2.5, label="Actual 95% error radius (vs truth)")
-    a3.plot(traj.frames, traj.claim_trust, color=C["blue"], marker="o", ms=4, label="Trust agent's claim (repeat frames)")
-    a3.plot(traj.frames, traj.claim_naive, color=C["orange"], marker="o", ms=4, label="Naive claim (single image)")
-    a3.axhline(0.04, color=C["ink2"], ls="--", lw=1)
-    a3.text(64, 0.042, "target 0.04 Å", color=C["ink2"], fontsize=8.5, ha="right", va="bottom")
+    pm = traj[["claim_trust", "claim_naive", "actual"]] * 100  # Å -> pm
+    a3.plot(traj.frames, pm.actual, color=C["aqua"], marker="o", ms=4, lw=2.5, label="Actual 95% error radius (vs truth)")
+    a3.plot(traj.frames, pm.claim_trust, color=C["blue"], marker="o", ms=4, label="Claim from repeat frames")
+    a3.plot(traj.frames, pm.claim_naive, color=C["orange"], marker="o", ms=4, label="Claim from a single image")
+    a3.axhline(4, color=C["ink2"], ls="--", lw=1)
+    a3.text(64, 4.2, "target 4 pm", color=C["ink2"], fontsize=8.5, ha="right", va="bottom")
     a3.set_xscale("log", base=2)
     a3.set_xticks([3, 4, 8, 16, 32, 64], ["3", "4", "8", "16", "32", "64"])
     a3.set_xlabel("Frames acquired (1 count/px each)")
-    a3.set_ylabel("95% position-error radius (\u00c5)")
-    a3.set_ylim(0, max(traj.actual.max(), traj.claim_trust.max()) * 1.55)
+    a3.set_ylabel("95% position-error radius (pm)")
+    a3.set_ylim(0, max(pm.actual.max(), pm.claim_trust.max()) * 1.55)
     nstop = int(traj.frames[traj.claim_naive <= 0.04].min())
     tstop = int(traj.frames[traj.claim_trust <= 0.04].min())
-    a3.annotate(f"naive agent stops at {nstop} frames:\nonly 49% of columns really\nwithin target (0/8 runs pass)",
-                xy=(nstop, traj.claim_naive[traj.frames == nstop].iloc[0]), xytext=(6.5, 0.128),
+    a3.annotate(f"single-image agent stops at {nstop}:\nonly 49% of columns are\nwithin 4 pm (0/8 runs pass)",
+                xy=(nstop, pm.claim_naive[traj.frames == nstop].iloc[0]), xytext=(6.5, 12.8),
                 color=C["ink"], fontsize=8.5, arrowprops=dict(arrowstyle="->", color=C["orange"]))
-    a3.annotate(f"trust agent stops at {tstop}:\n99% within target (8/8 pass),\nhalf the dose of a safe fixed plan",
-                xy=(tstop, traj.claim_trust[traj.frames == tstop].iloc[0]), xytext=(17, 0.08),
+    a3.annotate(f"repeat-frame agent stops at {tstop}:\n99% within 4 pm (8/8 pass),\nhalf the dose of a safe fixed plan",
+                xy=(tstop, pm.claim_trust[traj.frames == tstop].iloc[0]), xytext=(15, 8.0),
                 color=C["ink"], fontsize=8.5, arrowprops=dict(arrowstyle="->", color=C["blue"]))
     style(a3, C)
     a3.legend(loc="upper right", fontsize=8.5, frameon=False, labelcolor=C["ink"])
 
-    titles = ["a  Are the error bars honest?", "b  Same atoms, two error bars (×10)",
-              "c  Acquire until the target is truly met"]
+    titles = ["a  Do 95% ellipses hold 95%?", "b  Same atoms, two error bars (×10)",
+              "c  When to stop imaging"]
     subs = ["Digital twin (TEM-view SrTiO₃), 337 columns × 120 runs",
             "Orange: single-image 95% ellipse.  Blue: repeat-frame.\nAqua +: truth offset (×10)",
             "Correlated noise.  Lines: one run; pass counts: 8 runs"]
