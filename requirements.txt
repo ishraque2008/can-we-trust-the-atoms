@@ -7,3 +7,4 @@ scikit-image>=0.22
 bm3d>=4
 pillow
 edge-tts  # optional: neural narration voice for the video
+imageio-ffmpeg
