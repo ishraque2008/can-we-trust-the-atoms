@@ -124,6 +124,8 @@ def main():
             para.append(ln.strip())
         i += 1
     flush()
+    cp = doc.core_properties
+    cp.title, cp.author, cp.comments = "Can we trust the atoms? Ask the shot noise.", "", ""
     doc.save(OUT)
     print(OUT)
 
