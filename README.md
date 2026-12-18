@@ -4,6 +4,7 @@ Our entry for Microscopy Hackathon 3, challenge 1.18.
 
 **[Open the interactive explorer](https://raw.githack.com/ishraque2008/can-we-trust-the-atoms/main/docs/index.html)** ·
 [2-page summary](docs/summary_1.18_trust_layer.pdf) ·
+[2.5-minute video](https://youtu.be/7n934D828Mw) ·
 [every number](RESULTS.md)
 
 ![Same image, two answers](figures/fig0_hero.png)
@@ -123,7 +124,7 @@ $PY twin_agent.py
 $PY make_figures.py && $PY make_figures.py --panels --dark && $PY make_hero.py
 $PY make_pipeline.py light && $PY make_pipeline.py dark && $PY make_twin_figs.py light && $PY make_twin_figs.py dark
 $PY explorer/build_explorer.py
-$PY make_agent_anim.py
+$PY make_agent_anim.py && $PY make_report_figs.py
 ```
 
 Predictions follow the challenge format (`image_id,x,y,confidence,image_confidence`, plus `method`) and are
