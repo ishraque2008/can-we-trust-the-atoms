@@ -1,6 +1,6 @@
 # Can we trust the atoms? Ask the shot noise.
 
-Challenge 1.18, Microscopy Hackathon 3. Code: [github.com/iborshon/can-we-trust-the-atoms](https://github.com/iborshon/can-we-trust-the-atoms). Try it in a browser: [interactive explorer](https://raw.githack.com/iborshon/can-we-trust-the-atoms/main/docs/index.html). Video: [2 minutes](https://drive.google.com/file/d/1bWX_s93fUWiP2XGk2oe1vsGf86geQRRm/view?usp=drivesdk).
+Challenge 1.18, Microscopy Hackathon 3. Code: [github.com/ishraque2008/can-we-trust-the-atoms](https://github.com/ishraque2008/can-we-trust-the-atoms). Try it in a browser: [interactive explorer](https://raw.githack.com/ishraque2008/can-we-trust-the-atoms/main/docs/index.html). Video: [2 minutes](https://drive.google.com/file/d/1bWX_s93fUWiP2XGk2oe1vsGf86geQRRm/view?usp=drivesdk).
 
 ![Figure 1. One held-out test image at dose level 9 of 12. Left: the starter reports 99 atoms with confidence 0.93; 46 of them are not atoms. Middle: after the 5σ test on the raw counts, 53 atoms remain (2 false), each with a 95% error circle (drawn 3× larger). Right: true scale; 50 of the 51 true positions fall inside their circle.](../figures/fig0_hero.png "6.9")
 

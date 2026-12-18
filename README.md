@@ -2,7 +2,7 @@
 
 Our entry for Microscopy Hackathon 3, challenge 1.18.
 
-**[Open the interactive explorer](https://raw.githack.com/iborshon/can-we-trust-the-atoms/main/docs/index.html)** ·
+**[Open the interactive explorer](https://raw.githack.com/ishraque2008/can-we-trust-the-atoms/main/docs/index.html)** ·
 [2-page summary](docs/summary_1.18_trust_layer.pdf) ·
 [2-minute video](https://drive.google.com/file/d/1bWX_s93fUWiP2XGk2oe1vsGf86geQRRm/view?usp=drivesdk) ·
 [every number](RESULTS.md)
