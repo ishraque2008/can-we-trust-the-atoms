@@ -85,7 +85,7 @@ Things we learned along the way, which are in `RESULTS.md` with the numbers:
 | `FROZEN.md`, `RESULTS.md` | settings frozen before testing; every number, including what failed |
 | `figures/` | all figures and their scripts (`make_*.py`); `*_dark.png` are the video versions |
 | `video/` | the video, its storyboard (`narration.json`) and build scripts |
-| `docs/` | 2-page summary (.md, .docx, .pdf), submission checklist, video guide, TEM-view note |
+| `docs/` | 2-page summary (.md, .docx, .pdf), video guide, TEM-view note |
 | `sim/` | noise-free TEM-view SrTiO₃ frames used as the twin's ground truth |
 
 ## Reproduce
