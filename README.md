@@ -2,10 +2,25 @@
 
 Our entry for Microscopy Hackathon 3, challenge 1.18.
 
-**[Open the interactive explorer](https://raw.githack.com/ishraque2008/can-we-trust-the-atoms/main/docs/index.html)** ·
-[2-page summary](docs/summary_1.18_trust_layer.pdf) ·
+## ▶ [Try the interactive explorer](https://raw.githack.com/ishraque2008/can-we-trust-the-atoms/main/docs/index.html)
+
+[![Demo of the interactive explorer: raise the noise, reveal the truth, switch to the trust layer, then add frames](docs/explorer_demo.gif)](https://raw.githack.com/ishraque2008/can-we-trust-the-atoms/main/docs/index.html)
+
+**It runs in your browser, with nothing to install.** (On the first page, click "Open the page".) In one minute you can:
+
+1. **Turn up the noise** and watch the starter report 99 atoms with 93% confidence.
+2. **Reveal the truth:** 46 of them are false.
+3. **Switch to the trust layer:** 53 atoms stay, 2 are false, and each has an error circle.
+4. **Add frames** and see when the microscope can stop, and why a single image stops too early.
+
+There are six held-out test images at twelve noise levels to explore. It also works offline: download
+[`docs/index.html`](docs/index.html) and open it.
+
+**More:** [2-page report](docs/summary_1.18_trust_layer.pdf) ·
 [2.5-minute video](https://youtu.be/7n934D828Mw) ·
 [every number](RESULTS.md)
+
+## The idea
 
 ![Same image, two answers](figures/fig0_hero.png)
 
