@@ -4,7 +4,7 @@ Ishraque Zaman Borshon, Aerospace and Mechanical Engineering, University of Ariz
 
 Microscopy Hackathon 3, challenge 1.18  |  [Code](https://github.com/ishraque2008/can-we-trust-the-atoms)  |  [Video](https://youtu.be/7n934D828Mw)
 
-**Try it in your browser:** [interactive explorer](https://raw.githack.com/ishraque2008/can-we-trust-the-atoms/main/docs/index.html). Turn up the noise, reveal the true atoms, and see when to stop imaging.
+**Try it in your browser:** [interactive explorer](https://raw.githack.com/ishraque2008/can-we-trust-the-atoms/main/docs/index.html). Turn up the noise, then reveal the truth. Nothing to install.
 
 ## Problem
 

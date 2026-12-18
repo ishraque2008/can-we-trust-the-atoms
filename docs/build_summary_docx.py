@@ -44,7 +44,7 @@ def fig(name, w, cap):
 para("**Can we trust the atoms? Ask the shot noise.**", AL.CENTER, 0, 3, 18)
 para("Ishraque Zaman Borshon, Aerospace and Mechanical Engineering, University of Arizona", AL.CENTER, 0, 2)
 para("Microscopy Hackathon 3, challenge 1.18  |  [Code](https://github.com/ishraque2008/can-we-trust-the-atoms)  |  [Video](https://youtu.be/7n934D828Mw)", AL.CENTER, 0, 2)
-para("**Try it in your browser:** [interactive explorer](https://raw.githack.com/ishraque2008/can-we-trust-the-atoms/main/docs/index.html). Turn up the noise, reveal the true atoms, and see when to stop imaging.", AL.CENTER, 2, 4, 11)
+para("**Try it in your browser:** [interactive explorer](https://raw.githack.com/ishraque2008/can-we-trust-the-atoms/main/docs/index.html). Turn up the noise, then reveal the truth. Nothing to install.", AL.CENTER, 2, 4, 11)
 head("Problem")
 para("Atom finders return coordinates, but they do not say which ones to believe. On 4,848 held-out images, the starter's image confidence barely follows image quality (Spearman 0.26 against F1), and one in five of its most confident images fails. In Figure 1 it reports 99 atoms with 93% confidence, and 46 of them are noise. I did not train a better finder. A STEM image is a count of scattered electrons, so its noise follows known physics. That is enough to answer four questions: which atoms are real, how precisely each one is placed, which images can be used, and when to stop collecting frames.")
 fig("report_fig1.png", 5.6, "**Figure 1.** One held-out synthetic image at dose level 9 of 12. (a) Atoms reported by the starter. (b) Atoms kept at 5σ, with 95% error circles drawn 3 times larger. (c) Circles at true size. In the whole image, 50 of 51 true positions lie inside their circle.")
