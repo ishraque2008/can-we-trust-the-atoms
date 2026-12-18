@@ -3,5 +3,3 @@ __pycache__/
 *.pyc
 .venv/
 ~$*
-video/build/
-video/voice/*.tmp

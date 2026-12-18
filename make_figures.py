@@ -36,7 +36,7 @@ SUFFIX = ""
 
 
 def apply_dark():
-    """Switch to the palette's dark steps (video). Call before drawing."""
+    """Switch to the palette's dark steps. Call before drawing."""
     global BLUE, ORANGE, AQUA, YELLOW, MAGENTA, INK, INK2, SUFFIX
     BLUE, ORANGE, AQUA = "#338ced", "#e76624", "#00a888"
     YELLOW, MAGENTA = "#d28e05", "#e24d8b"
@@ -195,7 +195,7 @@ if __name__ == "__main__":
 
 
 def export_panels():
-    """Single panels at slide size for the video deck (figures/panels/)."""
+    """Single panels at slide size for slides (figures/panels/)."""
     out = FIG / ("panels" + SUFFIX)
     out.mkdir(parents=True, exist_ok=True)
     for name, fn, size in [("a_risk", panel_risk, (5.0, 3.6)), ("b_pass", panel_pass, (4.6, 3.6)),

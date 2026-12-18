@@ -1,6 +1,6 @@
 """Graphical abstract: the trust layer as five steps, each panel drawn from real data.
 
-theme: light (document) or dark (video).
+theme: light (document) or dark (slides).
 """
 
 import sys

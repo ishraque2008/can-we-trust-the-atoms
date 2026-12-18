@@ -199,5 +199,5 @@ Task: "locate 90% of columns within r* = 0.04 A (each at 95% confidence) and con
 
 - Under correlated noise the naive agent stops roughly 10x too early and reports success it does not have. The trust agent always meets the target, at half the dose of the fixed plan that is safe.
 - White-noise control: the two agents agree, so the difference comes from noise correlation, not from the agent logic.
-- With a check-in at every frame (video animation, `video/make_agent_anim.py`) the trust agent stops at 27 frames, with 98% of columns within target.
+- With a check-in at every frame (animation, `make_agent_anim.py`) the trust agent stops at 27 frames, with 98% of columns within target.
 - The agent is a decision rule (accept / acquire more / flag) driven by the trust layer's error bars. It runs on the TEM-view twin image with our noise model; on a live microscope the same loop would call `acquire()`.

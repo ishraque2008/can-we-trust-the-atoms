@@ -1,6 +1,6 @@
 """Digital-twin figures: honest vs naive error bars, and the acquisition agent.
 
-theme="light" for the summary document, theme="dark" for the video.
+theme="light" for the summary document, theme="dark" for slides.
 Palette: validated categorical slots; naive = orange, repeat/trust = blue, truth/actual = aqua.
 """
 

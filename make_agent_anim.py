@@ -1,6 +1,6 @@
 """Animated clip: the trust-driven agent acquiring frames on the digital twin (1920x1080, silent).
 
-Output: video/build/agent_anim.mp4 and the per-step data in video/build/agent_anim.csv.
+Output: out/agent_anim.mp4 and the per-step data in out/agent_anim.csv.
 """
 
 import subprocess
@@ -16,14 +16,14 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE))
 import twin_agent as AG  # noqa: E402
 import twin_study as T  # noqa: E402
 from atoms_challenge.metrics import match_coordinates  # noqa: E402
 from make_twin_figs import THEMES, ellipse  # noqa: E402
 
 C = THEMES["dark"]
-BUILD = HERE / "build"
+BUILD = HERE / "out"
 FPS = 30
 TARGET = 0.04
 STEPS = list(range(3, 33))

@@ -4,7 +4,6 @@ Our entry for Microscopy Hackathon 3, challenge 1.18.
 
 **[Open the interactive explorer](https://raw.githack.com/ishraque2008/can-we-trust-the-atoms/main/docs/index.html)** ·
 [2-page summary](docs/summary_1.18_trust_layer.pdf) ·
-[2-minute video](https://drive.google.com/file/d/1BMHbj0X00Ze_kDEd4TGMYJlQWmbS1PMz/view?usp=drivesdk) ·
 [every number](RESULTS.md)
 
 ![Same image, two answers](figures/fig0_hero.png)
@@ -83,8 +82,7 @@ Things we learned along the way, which are in `RESULTS.md` with the numbers:
 | `*.py` | method and experiments (table above) |
 | `explorer/` | builds the interactive page `docs/index.html` |
 | `FROZEN.md`, `RESULTS.md` | settings frozen before testing; every number, including what failed |
-| `figures/` | all figures and their scripts (`make_*.py`); `*_dark.png` are the video versions |
-| `video/` | the video, its storyboard (`narration.json`) and build scripts |
+| `figures/` | all figures and their scripts (`make_*.py`); `*_dark.png` are the dark versions |
 | `docs/` | 2-page summary (.md, .docx, .pdf), TEM-view note |
 | `sim/` | noise-free TEM-view SrTiO₃ frames used as the twin's ground truth |
 
@@ -121,11 +119,11 @@ $PY denoise_audit.py --data $D/ladder-30 --split test --out out/audit-ladder-30
 $PY twin_study.py
 $PY twin_agent.py
 
-# figures, explorer, video
+# figures, explorer, agent animation
 $PY make_figures.py && $PY make_figures.py --panels --dark && $PY make_hero.py
 $PY make_pipeline.py light && $PY make_pipeline.py dark && $PY make_twin_figs.py light && $PY make_twin_figs.py dark
 $PY explorer/build_explorer.py
-cd video && $PY make_agent_anim.py && $PY build_video.py
+$PY make_agent_anim.py
 ```
 
 Predictions follow the challenge format (`image_id,x,y,confidence,image_confidence`, plus `method`) and are
@@ -147,8 +145,6 @@ Everything in this repository was written during the hackathon. It builds on:
 - **Methods we rely on:** J. Immerkær, "Fast noise variance estimation", CVIU 64, 300 (1996);
   C. J. Clopper and E. S. Pearson, Biometrika 26, 404 (1934); split-conformal calibration as in
   A. N. Angelopoulos and S. Bates, [arXiv:2107.07511](https://arxiv.org/abs/2107.07511).
-- **Video narration:** synthetic neural voice (Microsoft Edge text-to-speech) reading our script; the script is in
-  `video/narration.json`.
 
 ## Notes
 
